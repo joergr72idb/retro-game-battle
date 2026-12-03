@@ -16,7 +16,7 @@ carries a `Co-Authored-By: Claude` line. The tools it builds are other people's 
 | [CPCSyntaxError](https://github.com/WacKEDmaN/CPCSyntaxError) | 0.16.0 | Emulator (MIT) with M4 board: SD card = a Mac folder, WiFi = the Mac's network, `\|HTTPGET`/`\|HTTPMEM`, TCP sockets. Includes the CPC ROMs and Duke's M4 ROM |
 | `lib/m4` | ours | C library for the M4: HTTP into memory, TCP client and server sockets, DNS |
 | `lib/cpc` | ours | SDCC startup code (`crt0.s`), `printf` and keyboard through the CPC firmware |
-| [fujinet-network-cpc](https://github.com/joergr72idb/fujinet-network-cpc) | acbf917, **optional** | FujiNet's fujinet-lib network API (`network_open`, `network_read`, ... TCP client and server, HTTP) on the M4. GPL-3.0-or-later |
+| [fujinet-network-cpc](https://github.com/joergr72idb/fujinet-network-cpc) | c7592dd, **optional** | FujiNet's fujinet-lib network API (`network_open`, `network_read`, ... TCP client and server, HTTP, JSON) on the M4. GPL-3.0-or-later |
 
 ```
 sdcc / rasm ──► build/*.BIN (AMSDOS header) ──► m4sd/ (the emulated M4's SD card) + build/samples.dsk
@@ -83,7 +83,16 @@ RUN"DEMO"                                the demo (below); it runs until you res
 ```
 
 `RUN` of a binary resets the firmware: the CPC restarts when the program ends. To return to
-BASIC, reserve the memory and `CALL` it: `MEMORY &3FFF:LOAD"NAME":CALL &4000`.
+BASIC, reserve the memory and `CALL` it: `MEMORY &3FFF:LOAD"NAME":CALL &4000`. (Open: a C program
+started like that - HELLOC - began again after its key instead of returning; seen 2026-11-17 with
+the old and the new `crt0.s` alike. `RUN` is fine.)
+
+**Memory for C programs:** code, data and stack go from &4000 up and must end below HIMEM, which
+is **&A5F7** with the M4 ROM (`PRINT HEX$(HIMEM)`). `crt0.s` gives the program its own stack of
+1 KB after its data (since 2026-11-17): the firmware's stack has only about 200 bytes left when
+`main` starts, and deeper C code ran into the firmware's RAM below &BF00. The end is in the
+linker's map: `s__STACK` + `l__STACK` (e.g. `build/hello.map`). Data below &4000
+(`--data-loc`) does not work with it: the stack has to stay above &4000.
 
 `make shot` is for checking a program without watching it (scripts, AI assistants): the emulator
 runs in real time with a hidden window and its command API on `127.0.0.1:API_PORT` (default 6128),
