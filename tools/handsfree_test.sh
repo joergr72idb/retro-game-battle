@@ -159,7 +159,6 @@ for c in $CLIENTS; do
     start=$(grep -c "GAME START.*$who" "$OUT/server.log")
     mv=$(grep -c "\[move\] $who:" "$OUT/server.log")
     end=$(grep -A200 "GAME START.*$who" "$OUT/server.log" | grep -m1 'GAME END' | sed 's/.* - //')
-    if [ "$con" -gt 0 ] && [ "$start" -gt 0 ] && [ "$mv" -gt 0 ] && [ -n "$end" ]; then r=PASS; else r=FAIL; fail=1; fi
     if [ "$B2B" = 1 ]; then
         case $c in atari) b=BotAtari ;; c64) b=BotC64 ;; cpc) b=BotCPC ;; apple2) b=BotApple ;; esac
         # B = one of this client's bots connected, C = the client; matches, ends, client moves in match 2
@@ -178,6 +177,7 @@ for c in $CLIENTS; do
         printf '%-6s %s  b2b: connections %s (B=bot C=client), matches %s, ends %s, moves in match 2 %s%s\n' "$c" "$r" "$1" "$2" "$3" "$4" "$note"
         continue
     fi
+    if [ "$con" -gt 0 ] && [ "$start" -gt 0 ] && [ "$mv" -gt 0 ] && [ -n "$end" ]; then r=PASS; else r=FAIL; fail=1; fi
     printf '%-6s %s  connected %s, match %s, moves %s, end: %s\n' "$c" "$r" "$con" "$start" "$mv" "${end:--}"
 done
 exit $fail
