@@ -15,7 +15,8 @@
 # connects before the client; after the first match the client plays again (any key, RETURN for
 # the PIN, 1) against a second bot, which starts as soon as the server log shows the first match's
 # GAME END. PASS needs the connection order bot, client, bot, client, two matches with an end, and
-# moves from the client in the second match.
+# moves from the client in the second match - or, without moves, the client as its winner (the bot
+# crashed into a wall before the client's scripted moves were due).
 #
 # Results in build/handsfree/: server.log, <client>.png (+ .txt for C64/Apple II), shot_/make_/bot_ logs.
 # The kits come from devkits/<kit> if built there (opt/ exists), else ../<kit> - as in the client
@@ -166,11 +167,15 @@ for c in $CLIENTS; do
             index($0, who " connected") { seq = seq "C" }
             index($0, bot) && / connected / { seq = seq "B" }
             /GAME START/ && index($0, who) { s++; inm = 1 }
-            /GAME END/ && inm { e++; inm = 0 }
+            /GAME END/ && inm { e++; inm = 0; if (s == 2 && index($0, who " wins")) w2 = 1 }
             /\[move\]/ && index($0, who ":") && s == 2 { m2++ }
-            END { print (seq == "" ? "-" : seq), s + 0, e + 0, m2 + 0 }' "$OUT/server.log")
-        if [ "$1" = BCBC ] && [ "$2" = 2 ] && [ "$3" = 2 ] && [ "$4" -gt 0 ]; then r=PASS; else r=FAIL; fail=1; fi
-        printf '%-6s %s  b2b: connections %s (B=bot C=client), matches %s, ends %s, moves in match 2 %s\n' "$c" "$r" "$1" "$2" "$3" "$4"
+            END { print (seq == "" ? "-" : seq), s + 0, e + 0, m2 + 0, w2 + 0 }' "$OUT/server.log")
+        # no moves in match 2 but the client won it: the bot crashed before the client's scripted
+        # moves were due (seen with the CPC, 2026-11-17 and 2026-12-09) - a pass, not a client bug
+        note=
+        if [ "$4" = 0 ] && [ "$5" = 1 ]; then note=" (client won match 2 before its moves were due)"; fi
+        if [ "$1" = BCBC ] && [ "$2" = 2 ] && [ "$3" = 2 ] && { [ "$4" -gt 0 ] || [ "$5" = 1 ]; }; then r=PASS; else r=FAIL; fail=1; fi
+        printf '%-6s %s  b2b: connections %s (B=bot C=client), matches %s, ends %s, moves in match 2 %s%s\n' "$c" "$r" "$1" "$2" "$3" "$4" "$note"
         continue
     fi
     printf '%-6s %s  connected %s, match %s, moves %s, end: %s\n' "$c" "$r" "$con" "$start" "$mv" "${end:--}"

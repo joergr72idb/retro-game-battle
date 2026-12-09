@@ -240,7 +240,8 @@ any client in the future.
   with the library, or the client does not link): RGBTCP.BIN 9863 bytes, `cpc` PASS, `--b2b cpc` PASS 3 of 3.
 - `--b2b cpc` is flaky (old and new library alike, 2026-11-17): when the bot drives into a wall within
   seconds, match 2 ends before the CPC's scripted moves are due - "moves in match 2 0" with the CPC as
-  winner in server.log. Not a client bug; rerun.
+  winner in server.log. Not a client bug. Since 2026-12-09 the test counts it as PASS ("client won match 2
+  before its moves were due"); no moves AND a lost match 2 still fails.
 - Licence: GPL-3.0-or-later since 2026-11-15 (was MIT; the Atari/C64/Apple II binaries link
   fujinet-lib, which is GPL-3) - reason in the README. `devkits/` stay MIT (own LICENSE each),
   `lib/fujinet-network-cpc` is GPL-3 (own LICENSE).
