@@ -21,8 +21,8 @@
 # Results in build/handsfree/: server.log, <client>.png (+ .txt for C64/Apple II), shot_/make_/bot_ logs.
 # The kits come from devkits/<kit> if built there (opt/ exists), else ../<kit> - as in the client
 # Makefiles. Needs each kit set up, and a desktop session for the CPC (hidden emulator window).
-# The Atari, C64 and CPC clients go to the kits as PROGRAM= (kits since Atari 2dcc5bd, C64 2361821,
-# CPC 55fa124 - an older kit ignores it and runs its own sample); the Apple II kit still takes DISK=.
+# The clients go to the kits as PROGRAM= (kits since Atari 2dcc5bd, C64 2361821, CPC 55fa124,
+# Apple II f1e1054 - an older kit ignores it and runs its own sample).
 # The Atari runs on NetSIO $ATARI_NETSIO_PORT / web $ATARI_WEB_PORT (default 9996/8002), so it works
 # next to another FujiNet-PC + atari800 on the default ports (e.g. the Blues BBS).
 # Afterwards the clients in clients/*-tcp/ are built for the test server: run make there again
@@ -135,7 +135,7 @@ for c in $CLIENTS; do
         make -C clients/apple2-tcp SERVER=127.0.0.1 PORT="$PORT" > "$OUT/make_apple2.log" 2>&1 || { tail "$OUT/make_apple2.log"; continue; }
         ROUND="key RETURN; wait 240; type 1; wait 200; $(moves 12 15) button 0 10"
         bot 16 BotApple
-        make -C "$A2" shot DISK="$R/clients/apple2-tcp/rgbtcp.po" FRAMES="$(frames 3600 4800)" \
+        make -C "$A2" shot PROGRAM="$R/clients/apple2-tcp/rgbtcp.po" FRAMES="$(frames 3600 4800)" \
             KEYS="wait 450; key RETURN; wait 60; $ROUND$(again "$ROUND")" \
             > "$OUT/shot_apple2.log" 2>&1
         cp "$A2/build/shot.png" "$OUT/apple2.png" 2>/dev/null
