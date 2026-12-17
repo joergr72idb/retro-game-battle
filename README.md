@@ -59,6 +59,15 @@ simulates a client over TCP, including the game-selection step - see the
 script's own header comment for examples (including how to exercise the
 compatibility-filtering behavior with a `C64-WIC64` variant).
 
+`tools/handsfree_test.sh` plays a match with each of the four C clients in its kit's emulator,
+nobody at the keyboard (see `tools/README.md`).
+
+`retroworkbench.json` lists the four C clients for tools that build and test several machines at
+once (the Retro Workbench format 0.1): per machine the client folder, `make`, the program file the
+kit gets as `PROGRAM=`, and a shot with the menu keys in milliseconds (server RETURN, PIN RETURN,
+game 1). Against a server on 127.0.0.1:6502 each client ends at "WAITING FOR OPPONENT..."
+(checked 2026-12-17 with all four).
+
 ## Docs
 
 - `docs/protocol.md` - the wire protocol (source of truth)
