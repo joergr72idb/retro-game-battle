@@ -89,7 +89,7 @@ endbot() {
 again() {   # again <keys of one round>: with --b2b, play once more (any key, then the round again)
     [ "$B2B" = 1 ] && echo "; wait 50; key RETURN; wait 50; $1"
 }
-frames() {  # frames <normal> <b2b>
+runms() {   # runms <normal> <b2b>: how long make shot runs (SHOT_MS, milliseconds)
     if [ "$B2B" = 1 ]; then echo "$2"; else echo "$1"; fi
 }
 
@@ -106,7 +106,7 @@ for c in $CLIENTS; do
         make -C clients/atari-tcp SERVER=127.0.0.1 PORT="$PORT" > "$OUT/make_atari.log" 2>&1 || { tail "$OUT/make_atari.log"; continue; }
         ROUND="key RETURN; wait 200; type 1; wait 150; $(moves 12 12) joy fire 10"
         bot 14 BotAtari
-        make -C "$A8" shot NETSIO_PORT="$A8_NETSIO" WEB_PORT="$A8_WEB" PROGRAM="$R/clients/atari-tcp/rgbtcp.xex" FRAMES="$(frames 3000 3400)" \
+        make -C "$A8" shot NETSIO_PORT="$A8_NETSIO" WEB_PORT="$A8_WEB" PROGRAM="$R/clients/atari-tcp/rgbtcp.xex" SHOT_MS="$(runms 60000 68000)" \
             KEYS="wait 300; key RETURN; wait 50; $ROUND$(again "$ROUND")" \
             > "$OUT/shot_atari.log" 2>&1
         # make shot wrote the test NetSIO port into the kit's fnconfig.ini: back to the default
@@ -116,7 +116,7 @@ for c in $CLIENTS; do
         make -C clients/c64-tcp SERVER=127.0.0.1 PORT="$PORT" > "$OUT/make_c64.log" 2>&1 || { tail "$OUT/make_c64.log"; continue; }
         ROUND="key RETURN; wait 200; type 1; wait 150; $(moves 12 12) joy fire 10"
         bot 26 BotC64
-        make -C "$C64" shot PROGRAM="$R/clients/c64-tcp/rgbtcp.prg" FRAMES="$(frames 3000 4000)" \
+        make -C "$C64" shot PROGRAM="$R/clients/c64-tcp/rgbtcp.prg" SHOT_MS="$(runms 60000 80000)" \
             KEYS="wait 900; key RETURN; wait 50; $ROUND$(again "$ROUND")" \
             > "$OUT/shot_c64.log" 2>&1
         make -C "$C64" stop > /dev/null 2>&1
@@ -126,7 +126,7 @@ for c in $CLIENTS; do
         make -C clients/cpc-tcp SERVER=127.0.0.1 PORT="$PORT" > "$OUT/make_cpc.log" 2>&1 || { tail "$OUT/make_cpc.log"; continue; }
         ROUND="key RETURN; wait 300; key 1; wait 250; $(moves 12 16) joy fire 8"
         bot 16 BotCPC
-        make -C "$CPC" shot PROGRAM="$R/clients/cpc-tcp/RGBTCP.BIN" FRAMES="$(frames 2500 3600)" \
+        make -C "$CPC" shot PROGRAM="$R/clients/cpc-tcp/RGBTCP.BIN" SHOT_MS="$(runms 50000 72000)" \
             KEYS="wait 200; key RETURN; wait 50; $ROUND$(again "$ROUND")" \
             > "$OUT/shot_cpc.log" 2>&1
         make -C "$CPC" stop > /dev/null 2>&1
@@ -135,7 +135,7 @@ for c in $CLIENTS; do
         make -C clients/apple2-tcp SERVER=127.0.0.1 PORT="$PORT" > "$OUT/make_apple2.log" 2>&1 || { tail "$OUT/make_apple2.log"; continue; }
         ROUND="key RETURN; wait 240; type 1; wait 200; $(moves 12 15) button 0 10"
         bot 16 BotApple
-        make -C "$A2" shot PROGRAM="$R/clients/apple2-tcp/rgbtcp.po" FRAMES="$(frames 3600 4800)" \
+        make -C "$A2" shot PROGRAM="$R/clients/apple2-tcp/rgbtcp.po" SHOT_MS="$(runms 60000 80000)" \
             KEYS="wait 450; key RETURN; wait 60; $ROUND$(again "$ROUND")" \
             > "$OUT/shot_apple2.log" 2>&1
         cp "$A2/build/shot.png" "$OUT/apple2.png" 2>/dev/null
