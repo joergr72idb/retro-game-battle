@@ -21,6 +21,8 @@
 # Results in build/handsfree/: server.log, <client>.png (+ .txt for C64/Apple II), shot_/make_/bot_ logs.
 # The kits come from devkits/<kit> if built there (opt/ exists), else ../<kit> - as in the client
 # Makefiles. Needs each kit set up, and a desktop session for the CPC (hidden emulator window).
+# The Atari, C64 and CPC clients go to the kits as PROGRAM= (kits since Atari 2dcc5bd, C64 2361821,
+# CPC 55fa124 - an older kit ignores it and runs its own sample); the Apple II kit still takes DISK=.
 # The Atari runs on NetSIO $ATARI_NETSIO_PORT / web $ATARI_WEB_PORT (default 9996/8002), so it works
 # next to another FujiNet-PC + atari800 on the default ports (e.g. the Blues BBS).
 # Afterwards the clients in clients/*-tcp/ are built for the test server: run make there again
@@ -104,7 +106,7 @@ for c in $CLIENTS; do
         make -C clients/atari-tcp SERVER=127.0.0.1 PORT="$PORT" > "$OUT/make_atari.log" 2>&1 || { tail "$OUT/make_atari.log"; continue; }
         ROUND="key RETURN; wait 200; type 1; wait 150; $(moves 12 12) joy fire 10"
         bot 14 BotAtari
-        make -C "$A8" shot NETSIO_PORT="$A8_NETSIO" WEB_PORT="$A8_WEB" XEX="$R/clients/atari-tcp/rgbtcp.xex" FRAMES="$(frames 3000 3400)" \
+        make -C "$A8" shot NETSIO_PORT="$A8_NETSIO" WEB_PORT="$A8_WEB" PROGRAM="$R/clients/atari-tcp/rgbtcp.xex" FRAMES="$(frames 3000 3400)" \
             KEYS="wait 300; key RETURN; wait 50; $ROUND$(again "$ROUND")" \
             > "$OUT/shot_atari.log" 2>&1
         # make shot wrote the test NetSIO port into the kit's fnconfig.ini: back to the default
@@ -114,7 +116,7 @@ for c in $CLIENTS; do
         make -C clients/c64-tcp SERVER=127.0.0.1 PORT="$PORT" > "$OUT/make_c64.log" 2>&1 || { tail "$OUT/make_c64.log"; continue; }
         ROUND="key RETURN; wait 200; type 1; wait 150; $(moves 12 12) joy fire 10"
         bot 26 BotC64
-        make -C "$C64" shot PRG="$R/clients/c64-tcp/rgbtcp.prg" FRAMES="$(frames 3000 4000)" \
+        make -C "$C64" shot PROGRAM="$R/clients/c64-tcp/rgbtcp.prg" FRAMES="$(frames 3000 4000)" \
             KEYS="wait 900; key RETURN; wait 50; $ROUND$(again "$ROUND")" \
             > "$OUT/shot_c64.log" 2>&1
         make -C "$C64" stop > /dev/null 2>&1
@@ -122,10 +124,9 @@ for c in $CLIENTS; do
         cp "$C64/build/shot.txt" "$OUT/c64.txt" 2>/dev/null ;;
     cpc)
         make -C clients/cpc-tcp SERVER=127.0.0.1 PORT="$PORT" > "$OUT/make_cpc.log" 2>&1 || { tail "$OUT/make_cpc.log"; continue; }
-        mkdir -p "$CPC/m4sd" && cp clients/cpc-tcp/RGBTCP.BIN "$CPC/m4sd/"
         ROUND="key RETURN; wait 300; key 1; wait 250; $(moves 12 16) joy fire 8"
         bot 16 BotCPC
-        make -C "$CPC" shot CMD='RUN"RGBTCP"' FRAMES="$(frames 2500 3600)" \
+        make -C "$CPC" shot PROGRAM="$R/clients/cpc-tcp/RGBTCP.BIN" FRAMES="$(frames 2500 3600)" \
             KEYS="wait 200; key RETURN; wait 50; $ROUND$(again "$ROUND")" \
             > "$OUT/shot_cpc.log" 2>&1
         make -C "$CPC" stop > /dev/null 2>&1
