@@ -1,5 +1,10 @@
 # Retro Game Battle
 
+> **Made with AI:** most of this project was built together with Claude, Anthropic's AI assistant:
+> much of the code, the documentation and the texts. The idea, the testing and the decisions about
+> what goes in are mine. If you'd rather not spend your time on AI-assisted work, that's completely
+> fine - thanks for stopping by!
+
 Multi-game successor to [Retro Tron Battle](https://github.com/joergr72idb/retro-tron-battle) (built
 for Classic Computing 2026): real retro computers (Atari XL/XE, Commodore 64 and Apple II via
 FujiNet, Schneider/Amstrad CPC via an M4 board) steer via joystick over the network while a Python/pygame
