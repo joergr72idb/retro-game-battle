@@ -1,6 +1,7 @@
 /* Retro Game Battle - Atari XL/XE client: screen, keyboard and joystick (see platform.h) */
 #include <conio.h>
 #include <atari.h>
+#include <string.h>
 #include "fujinet-network.h"
 #include "rgb_platform.h"
 
@@ -17,10 +18,44 @@ void plat_clear(void)
     clrscr();
 }
 
+/* cc65's conio does not scroll: past row 23 it goes back to row 0 (libsrc/atari/cputc.s, newline),
+   so a full end screen overwrote the title (the same as on the Apple II, 2026-12-22). The text
+   screen is 40 x 24 bytes from SAVMSC; conio keeps the character under its cursor in OLDCHR at
+   OLDADR (Das ATARI Profibuch p.24-25): put it back before moving the lines, read it again after. */
+#define SAVMSC  (*(unsigned char **)0x58)
+#define OLDCHR  (*(unsigned char *)0x5D)
+#define OLDADR  (*(unsigned char **)0x5E)
+
+static void scroll_up(void)
+{
+    unsigned char *s = SAVMSC;
+
+    *OLDADR = OLDCHR;
+    memmove(s, s + 40, 23 * 40);
+    memset(s + 23 * 40, 0, 40);         /* screen code 0 = space */
+    OLDCHR = *OLDADR;
+}
+static void next_line(void)
+{
+    if (wherey() >= 23) {
+        scroll_up();
+        gotoxy(0, 23);
+    } else
+        gotoxy(0, wherey() + 1);
+}
+
 void plat_putc(char c)
 {
-    if (c == '\n')
-        cputc('\r');
+    if (c == '\n') {
+        next_line();
+        return;
+    }
+    if (wherex() == 39 && wherey() >= 23) {     /* the last cell: print it, then scroll instead of wrapping */
+        cputc(c);
+        scroll_up();
+        gotoxy(0, 23);
+        return;
+    }
     cputc(c);
 }
 

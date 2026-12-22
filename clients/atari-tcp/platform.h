@@ -3,7 +3,7 @@
  * a binary (rgbtcp.xex) that the FujiNet can boot from its SD card. Built with the Atari kit
  * (cc65 + fujinet-lib), see Makefile. The shared part is ../common/rgb_core.c.
  */
-#define BUILD           "4"
+#define BUILD           "5"
 #define PLAT_ID         "ATARI"
 #define PLAT_TITLE      "ATARI XL/XE FUJINET - TCP BUILD " BUILD
 #define PLAT_CONTROLS   "USE JOYSTICK 1 OR CTRL+ARROWS,\nFIRE = BUTTON OR SPACE"

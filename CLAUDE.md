@@ -288,3 +288,20 @@ any client in the future.
   FIRE, MOVE L, FIRE, FIRE via Space). After the fix: `--b2b cpc` and the normal test PASS.
   `disk-images/cpc/rgb.dsk` rebuilt (192.168.17.138:6502). Not yet on real hardware.
 
+## End screen on the Apple II and Atari: build 4 and 5 (2026-12-22)
+
+- Found by the Retro Workbench's text-screen comparison (the Apple said `BUILD 3`, the others `BUILD 4`:
+  only a per-client counter) and a look at why the C64 got build 4. cc65's conio does not scroll on
+  these two either: past the last line it goes back to the TOP line (libsrc/apple2/cputc.s and
+  libsrc/atari/cputc.s, `newline`). The hands-free test showed it on the Apple: STATS and "PRESS A KEY
+  TO PLAY AGAIN" overwrote the title lines. The 2026-11-16 runs passed because the test checks the
+  server log, not the screen.
+- Both `plat_putc` now scroll at the bottom line, like the C64 (rows 0-23):
+  - **Apple II build 4:** the lines are moved by hand. Text page 1 is not linear: row y at
+    `$400 + (y & 7) * $80 + (y / 8) * $28` (Apple IIe Technical Reference Manual p.66), space = `$A0`.
+    The monitor ROM's SCROLL (`$FC70`, p.396) was tried first and did nothing in the kit's emulator
+    (FujiNet Go, AppleWin core); not looked into further.
+  - **Atari build 5:** 40 x 24 bytes from SAVMSC, moved with memmove. conio keeps the character under
+    its cursor in OLDCHR at OLDADR (Das ATARI Profibuch p.24-25): put back before, read again after.
+- Checked: `tools/handsfree_test.sh apple2 atari` and `--b2b apple2 atari` PASS, end screens in order
+  (shot.txt). `disk-images/atari/rgbtcp.xex` rebuilt (192.168.17.138:6502). Not yet on real hardware.

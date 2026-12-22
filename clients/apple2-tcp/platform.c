@@ -1,6 +1,7 @@
 /* Retro Game Battle - Apple II client: screen, keyboard and joystick (see platform.h) */
 #include <conio.h>
 #include <joystick.h>
+#include <string.h>
 #include "fujinet-network.h"
 #include "rgb_platform.h"
 
@@ -19,10 +20,46 @@ void plat_clear(void)
     clrscr();
 }
 
+/* cc65's conio does not scroll: past the last line it goes back to the top line (libsrc/apple2/
+   cputc.s, newline), so a full end screen overwrote the title (hands-free test, 2026-12-22). The
+   lines are moved here by hand. Text page 1 is not linear: row y starts at $400 + (y & 7) * $80 +
+   (y / 8) * $28 (Apple IIe Technical Reference Manual p.66); a space in normal text is $A0.
+   The monitor ROM's SCROLL ($FC70, p.396) was tried first and did nothing in the kit's emulator. */
+static unsigned char *text_line(unsigned char y)
+{
+    return (unsigned char *)(0x400 + (y & 7) * 0x80 + (y >> 3) * 0x28);
+}
+
+static void scroll_up(void)
+{
+    unsigned char y;
+
+    for (y = 0; y < 23; ++y)
+        memcpy(text_line(y), text_line(y + 1), 40);
+    memset(text_line(23), 0xA0, 40);
+}
+
+static void next_line(void)
+{
+    if (wherey() >= 23) {
+        scroll_up();
+        gotoxy(0, 23);
+    } else
+        gotoxy(0, wherey() + 1);
+}
+
 void plat_putc(char c)
 {
-    if (c == '\n')
-        cputc('\r');
+    if (c == '\n') {
+        next_line();
+        return;
+    }
+    if (wherex() == 39 && wherey() >= 23) {     /* the last cell: print it, then scroll instead of wrapping */
+        cputc(c);
+        scroll_up();
+        gotoxy(0, 23);
+        return;
+    }
     cputc(c);
 }
 

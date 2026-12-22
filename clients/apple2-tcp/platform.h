@@ -3,7 +3,7 @@
  * the boot disk. Built with the Apple II kit (cc65 + fujinet-lib >= 5.1.1), see Makefile.
  * The shared part is ../common/rgb_core.c, the interface ../common/rgb_platform.h.
  */
-#define BUILD           "3"
+#define BUILD           "4"
 #define PLAT_ID         "APPLE2"
 #define PLAT_TITLE      "APPLE II FUJINET - TCP BUILD " BUILD
 #define PLAT_CONTROLS   "USE JOYSTICK OR ARROW KEYS,\nFIRE = BUTTON 0 OR SPACE"
