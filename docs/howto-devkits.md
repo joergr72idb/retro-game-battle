@@ -35,8 +35,9 @@ retro-game-battle/
 The client Makefiles use `devkits/<kit>` once its setup script has run (its `opt/` exists),
 otherwise a checkout of the kit next to this repo (`../development-kit-...`); `make DEV=/path/to/kit`
 overrides both. The kits are also kept as separate repositories and merged in with
-`git subtree --squash`; to update one:
-`git subtree pull --prefix=devkits/<kit> <kit repository> main --squash`.
+`git subtree --squash`, each at a tag - a tested set of the kit (all four are at `v1.0`; the tag's
+message lists the tool versions). To update one to a newer tag:
+`git subtree pull --prefix=devkits/<kit> <kit repository> v1.1 --squash`.
 
 Every kit has the same shape: `tools/setup-macos.sh` / `tools/setup-linux.sh` clone the upstream sources into `src/` and builds
 everything into `opt/` inside the kit (nothing system-wide except Homebrew or apt packages), build logs go
