@@ -1,12 +1,13 @@
 {
   "retroworkbench": "0.1",
   "name": "Retro Game Battle",
+  "disk": true,
   "machines": {
     "atari-xl": { "dir": "clients/atari-tcp",  "build": "make", "program": "clients/atari-tcp/rgbtcp.xex",
                   "shot": { "ms": 16000, "keys": "wait 6000ms; key RETURN; wait 1000ms; key RETURN; wait 4000ms; type 1" } },
     "c64":      { "dir": "clients/c64-tcp",    "build": "make", "program": "clients/c64-tcp/rgbtcp.prg",
                   "shot": { "ms": 28000, "keys": "wait 18000ms; key RETURN; wait 1000ms; key RETURN; wait 4000ms; type 1" } },
-    "cpc":      { "dir": "clients/cpc-tcp",    "build": "make", "program": "clients/cpc-tcp/RGBTCP.BIN",
+    "cpc":      { "dir": "clients/cpc-tcp",    "build": "make", "program": "clients/cpc-tcp/RGBTCP.BIN", "disk": "clients/cpc-tcp/rgbtcp.dsk",
                   "shot": { "ms": 18000, "keys": "wait 4000ms; key RETURN; wait 1000ms; key RETURN; wait 6000ms; key 1" } },
     "apple2":   { "dir": "clients/apple2-tcp", "build": "make", "program": "clients/apple2-tcp/rgbtcp.po",
                   "shot": { "ms": 18000, "keys": "wait 7500ms; key RETURN; wait 1000ms; key RETURN; wait 4000ms; type 1" } }

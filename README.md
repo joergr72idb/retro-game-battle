@@ -71,7 +71,10 @@ nobody at the keyboard (see `tools/README.md`).
 once (the Retro Workbench format 0.1): per machine the client folder, `make`, the program file the
 kit gets as `PROGRAM=`, and a shot with the menu keys in milliseconds (server RETURN, PIN RETURN,
 game 1). Against a server on 127.0.0.1:6502 each client ends at "WAITING FOR OPPONENT..."
-(checked 2026-12-17 with all four).
+(checked 2026-12-17 with all four). `"disk": true` makes the workbench write a disk image of every
+client after each good build, with the kit's `make disk`: `rgbtcp.atr`, `rgbtcp.d64` and `rgbtcp.dsk`
+beside the programs (the Apple `.po` is one already). The event's images in `disk-images/` are not
+touched.
 
 ## Docs
 
