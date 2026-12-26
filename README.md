@@ -147,6 +147,7 @@ to all their maintainers and contributors!
 - [iDSK](https://github.com/cpcsdk/idsk) - CPC disc images
 - [cadius](https://github.com/mach-kernel/cadius) - ProDOS disk images (originally by Brutal Deluxe)
 - [ProDOS 8 releases](https://github.com/ProDOS-8/ProDOS8-Releases) - ProDOS 2.4.3 for the Apple II boot disk
+- [AtariSIO](https://github.com/HiassofT/AtariSIO) by Matthias Reichl - `dir2atr` and MyPicoDos for the Atari kit's bootable disk images
 
 **FujiNet, M4 and the emulators**
 - [FujiNet firmware / FujiNet-PC](https://github.com/FujiNetWIFI/fujinet-firmware) - the FujiNet for the Atari (NetSIO) and the Commodore bus (NetIEC, with the drive code from [Meatloaf](https://github.com/idolpx/meatloaf)) - and the [FujiNet project](https://fujinet.online) as a whole
